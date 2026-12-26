@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Executable Scientific Knowledge in Stellar Radiative Transfer</title>
+  <link rel="stylesheet" href="transfer.css">
+  <link rel="stylesheet" href="implementation.css">
+  <style>
+    article {
+      width: min(50rem, 91%);
+      padding: clamp(1.6rem, 4vh, 3rem) 0 2rem;
+    }
+    header { padding-bottom: 1.15rem; margin-bottom: 1.15rem; }
+    h1 { font-size: clamp(1.85rem, 4.5vw, 2.65rem); }
+    .subtitle { margin-top: .65rem; font-size: 1.15rem; line-height: 1.35; }
+    .author { margin-top: .7rem; font-size: 1.1rem; }
+    .intro { font-size: 1.15rem; text-align: center; line-height: 1.45; text-wrap: balance; }
+    .formal { margin: 1rem auto 1.15rem; }
+    [role="tablist"] {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-block: 1px solid #b8c1c9;
+    }
+    [role="tab"] {
+      border: 0;
+      background: transparent;
+      color: #405466;
+      font: 1.1rem/1.25 Georgia, "Times New Roman", serif;
+      padding: .8rem .25rem;
+      cursor: pointer;
+    }
+    [role="tab"]:hover { background: #f4f7fa; }
+    [role="tab"]:focus-visible { outline-offset: -4px; }
+    [role="tab"][aria-selected="true"] {
+      color: var(--blue);
+      box-shadow: inset 0 -3px var(--blue);
+    }
+    [role="tabpanel"] { scroll-margin-top: 11.5rem; margin-top: 1.15rem; min-height: 10rem; }
+    [role="tabpanel"] > p { font-size: 1.09rem; line-height: 1.5; }
+    [role="tabpanel"]:focus-visible {
+      outline: 0;
+      box-shadow: -2px 0 var(--blue);
+      margin-left: -.75rem;
+      padding-left: .75rem;
+    }
+    .layer { border: 0; padding: 0; margin-top: 1rem; }
+    .layer-experiment { grid-template-columns: 1.32fr 1fr; gap: 2.2rem; }
+    .layer-controls { line-height: 1.45; }
+    .more { margin-top: .85rem; text-align: right; font-size: 1.05rem; }
+    @media screen and (min-width: 761px) and (max-height: 850px) {
+      article { padding-top: 1.15rem; }
+      h1 { font-size: 2.15rem; }
+      .subtitle { max-width: none; font-size: 1.05rem; }
+      .author { margin-top: .4rem; }
+      header { padding-bottom: .75rem; margin-bottom: .75rem; }
+      .intro { font-size: 1.05rem; }
+      .formal { margin: .65rem auto .8rem; }
+      [role="tab"] { padding-block: .65rem; }
+      [role="tabpanel"], .layer { margin-top: .75rem; }
+      .layer-experiment { grid-template-columns: 1.1fr 1fr; gap: 2.6rem; }
+      .layer-controls input { margin-bottom: .45rem; }
+    }
+    @media (max-width: 760px) {
+      .layer-experiment { grid-template-columns: 100%; gap: .7rem; }
+      [role="tab"] { font-size: 1rem; }
+    }
+    @media (max-width: 560px) {
+      header { padding-bottom: .9rem; margin-bottom: .95rem; }
+      .subtitle, .intro, [role="tabpanel"] > p { font-size: 1rem; }
+      [role="tablist"] { grid-template-columns: 1fr 1fr; }
+      [role="tabpanel"] { scroll-margin-top: 13rem; }
+      [role="tab"] { padding: .65rem 0; min-height: 44px; }
+      .formal { margin: .9rem auto; }
+    }
+    @media print {
+      [role="tablist"], .more { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <header>
+        <h1>Executable Scientific Knowledge in Stellar Radiative Transfer</h1>
+        <p class="subtitle">A proof of concept using the stellar spectral synthesis code Spectroscopy Made Easy (SME)</p>
+        <p class="author">Mingjie Jian</p>
+      </header>
+
+      <div class="intro">
+        <p><em>What if the knowledge contained in a textbook could itself be explored, executed and verified?</em></p>
+      </div>
+      <div class="equation formal" aria-label="Formal solution of the radiative transfer equation">
+        <span><i>I</i><sub>out</sub> =</span>
+        <span class="through"><i>I</i><sub>in</sub> e<sup>−Δ<i>τ</i></sup></span>
+        <span>+</span>
+        <math class="within" display="block" aria-label="Integral from zero to delta tau of S of tau times e to the minus tau, with respect to tau">
+          <msubsup><mo>∫</mo><mn>0</mn><mrow><mi mathvariant="normal">Δ</mi><mi>τ</mi></mrow></msubsup>
+          <mrow><mi>S</mi><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo></mrow>
+          <msup><mi mathvariant="normal">e</mi><mrow><mo>−</mo><mi>τ</mi></mrow></msup>
+          <mspace width="0.16em"></mspace><mi mathvariant="normal">d</mi><mi>τ</mi>
+        </math>
+        <span class="term-label through">
+          <svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true"><path d="M1 0Q1 5 8 5H53Q60 5 60 12Q60 5 67 5H112Q119 5 119 0"/></svg>
+          Transmitted radiation
+        </span>
+        <span class="term-label within">
+          <svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true"><path d="M1 0Q1 5 8 5H53Q60 5 60 12Q60 5 67 5H112Q119 5 119 0"/></svg>
+          Radiation from the layer
+        </span>
+      </div>
+
+      <div role="tablist" aria-label="Radiative transfer">
+        <button role="tab" id="model-tab" aria-controls="model" aria-selected="true">Physical model</button>
+        <button role="tab" id="implementation-tab" aria-controls="implementation" aria-selected="false" tabindex="-1">Implementation</button>
+        <button role="tab" id="verification-tab" aria-controls="verification" aria-selected="false" tabindex="-1">Verification</button>
+        <button role="tab" id="spectra-tab" aria-controls="spectra" aria-selected="false" tabindex="-1">Stellar spectra</button>
+      </div>
+
+      <section role="tabpanel" id="model" aria-labelledby="model-tab" tabindex="0">
+        <p>Let us focus on a single wavelength and follow a ray of light through one thin layer of the atmosphere. Radiation from deeper in the star enters the layer from below. The gas absorbs some of this radiation and emits light of its own. How much light emerges at the top?</p>
+
+        <figure class="layer" id="layer-figure" aria-labelledby="layer-caption">
+          <div class="layer-experiment">
+            <svg viewBox="0 0 400 316" role="img" aria-labelledby="ray-title ray-desc">
+              <title id="ray-title">A ray travelling upwards through a stellar atmosphere</title>
+              <desc id="ray-desc">The blue part of the ray represents transmitted incident light. The gold part represents light emitted within the layer that reaches the ray.</desc>
+              <defs>
+                <pattern id="gas" width="27" height="23" patternUnits="userSpaceOnUse">
+                  <circle cx="3" cy="6" r=".9" fill="#526d82"/>
+                  <circle cx="17" cy="18" r=".7" fill="#526d82"/>
+                </pattern>
+              </defs>
+              <rect id="slab" x="5" y="90" width="390" height="148" fill="#d3dfe7"/>
+              <rect id="slab-dots" x="5" y="90" width="390" height="148" fill="url(#gas)"/>
+              <path d="M5 90H395 M5 238H395" stroke="#8498a6" fill="none"/>
+              <g fill="#405466" font-size="16">
+                <text x="18" y="112">τ = 0</text>
+                <text x="18" y="225">τ = Δτ</text>
+              </g>
+              <path d="M200 287V51" stroke="#627180" stroke-dasharray="3 5"/>
+              <path id="blue-ray" fill="#3275a9"/>
+              <path id="gold-ray" fill="#dc8737"/>
+              <path id="ray-tip" fill="#22384a"/>
+              <g text-anchor="middle">
+                <text x="200" y="16" font-style="italic">I<tspan baseline-shift="sub" font-size="12" font-style="normal">out</tspan></text>
+                <text x="200" y="307" font-style="italic">I<tspan baseline-shift="sub" font-size="12" font-style="normal">in</tspan></text>
+                <g fill="#215f91">
+                  <text x="76" y="40">Transmitted</text>
+                  <text id="transmitted" x="76" y="65">0.368</text>
+                </g>
+                <g fill="#9c4c09">
+                  <text x="324" y="40">Emitted here</text>
+                  <text id="emitted" x="324" y="65">0.253</text>
+                </g>
+              </g>
+              <path id="blue-guide" stroke="#215f91" fill="none"/>
+              <path id="gold-guide" stroke="#9c4c09" fill="none"/>
+              <g fill="#405466" font-style="italic" font-size="16">
+                <text x="18" y="164">Atmospheric</text>
+                <text x="18" y="184">layer</text>
+                <text x="265" y="174">Constant S</text>
+              </g>
+            </svg>
+            <div class="layer-controls" role="group" aria-label="Layer properties">
+              <label for="incident"><span>Incident intensity, <i>I</i><sub>in</sub></span><output id="incident-val" for="incident">1.00</output></label>
+              <input type="range" id="incident" min="0" max="2" step="0.05" value="1" aria-label="Incident intensity">
+              <label for="thickness"><span>Optical thickness, Δ<i>τ</i></span><output id="thickness-val" for="thickness">1.00</output></label>
+              <input type="range" id="thickness" min="0" max="5" step="0.05" value="1" aria-label="Optical thickness">
+              <label for="source"><span>Source function, <i>S</i></span><output id="source-val" for="source">0.40</output></label>
+              <input type="range" id="source" min="0" max="2" step="0.05" value="0.4" aria-label="Source function">
+              <div class="result"><span id="out-label">Emerging intensity, <i>I</i><sub>out</sub></span><output id="emergent" aria-labelledby="out-label" for="incident thickness source">0.621</output></div>
+              <button type="button" id="restore-layer">Reset values</button>
+            </div>
+          </div>
+          <figcaption id="layer-caption"><strong>Figure 1.</strong> The width of the ray represents intensity in relative units. Blue shows how much light from below survives absorption. Gold shows the contribution from the layer itself. Here the source function <i>S</i> is constant throughout the layer.</figcaption>
+        </figure>
+        <div class="more"><a href="derivation.html">Read the full derivation →</a></div>
+      </section>
+      <section role="tabpanel" id="implementation" aria-labelledby="implementation-tab" tabindex="0" hidden>
+        <p>In our first example we held the source function constant. In a star it generally varies with depth. To evaluate the integral in gold, <i>B</i>, we need the source function throughout the layer. Our model gives us values only at discrete depths, so SME interpolates between them using a <a href="derivation.html#profiles">quadratic Bézier curve</a>.</p>
+        <div class="why-lean">
+          <p>We could now integrate this curve against the attenuation factor numerically. But we would have to repeat the integration for every layer, ray and wavelength. To save time, SME evaluates a <a href="derivation.html#weight-derivation">weighted sum</a> of the source values at the top and bottom of the layer, <i>S</i><sub>0</sub> and <i>S</i><sub>1</sub>, and the control value <i>C</i>.</p>
+          <p><em>How do we know that the weighted sum gives exactly the same result as the integral we started with?</em></p>
+          <p>We wrote the sum in <strong>Lean</strong>, a programming language that can also check mathematical proofs. Lean verified the equality in real arithmetic for every quadratic Bézier source and every positive optical thickness. We then compiled the very function used in the proof and called it from SME to calculate the solar Hα line below.</p>
+        </div>
+        <figure class="shared-function" aria-labelledby="shared-caption">
+          <div class="equation weights" aria-label="Exact integral for a quadratic Bézier source">
+            <i>B</i> =
+            <button data-symbol="a" aria-label="Alpha, shallow weight">α</button><button data-symbol="s0" aria-label="Source at the top"><i>S</i><sub>0</sub></button> +
+            <button data-symbol="b" aria-label="Beta, deep weight">β</button><button data-symbol="s1" aria-label="Source at the bottom"><i>S</i><sub>1</sub></button> +
+            <button data-symbol="g" aria-label="Gamma, control weight">γ</button><button data-symbol="c" aria-label="Control value"><i>C</i></button>
+          </div>
+          <div class="kernel" id="emit-definition" tabindex="0" aria-label="Shared definition of emit in Kernel.lean">
+            <div class="source-heading"><span>Kernel.lean</span><small>Lines 6–12 · abbreviated signature</small></div>
+            <pre class="snippet"><code>def <strong>emit</strong> … (d e s0 s1 c : A) : A :=
+<span id="definition"></span></code></pre>
+          </div>
+          <div class="branches">
+            <div class="branch proof-path">
+              <h3>Mathematical proof</h3>
+              <p class="branch-note">Real numbers · Proof.lean</p>
+              <div class="reference">
+                <code>B = <a href="#emit-definition" aria-label="Go to the definition of emit from the proof">emit</a> d (exp (-d)) s0 s1 c</code>
+              </div>
+              <ul class="checked" aria-label="Selected proofs checked by Lean">
+                <li data-theorem="flat">Constant source</li>
+                <li data-theorem="ramp">Linear gradient</li>
+                <li data-theorem="change_variable">Change of variable</li>
+                <li data-theorem="integrate_kernel">Exact integral identity</li>
+              </ul>
+            </div>
+            <div class="branch compute-path">
+              <h3>Numerical computation</h3>
+              <p class="branch-note">Double precision · Kernel.lean</p>
+              <div class="reference">
+                <code>emit64 … := <a href="#emit-definition" aria-label="Go to the definition of emit from the compiled function">emit</a> d e s0 s1 c</code>
+              </div>
+              <a class="solar-link" href="#spectra" aria-label="Explore the synthetic solar Hα profile">
+                <svg id="solar-line" viewBox="0 0 360 158" role="img" aria-labelledby="solar-title solar-desc">
+                <title id="solar-title">Synthetic solar Hα profile</title>
+                <desc id="solar-desc">Normalised flux near Hα, synthesised with an experimental build of SME using the compiled function for optical steps from 0.001 up to, but excluding, 100.</desc>
+                <text x="40" y="14">Normalised flux</text>
+                <text x="350" y="14" text-anchor="end">Solar Hα · SME</text>
+                <path class="gridlines" d="M40 24H350 M40 67H350 M40 110H350 M71 24V110 M195 24V110 M319 24V110"/>
+                <g text-anchor="end"><text x="33" y="29">1.0</text><text x="33" y="72">0.5</text><text x="33" y="115">0.0</text></g>
+                <g text-anchor="middle"><text x="71" y="129">−4</text><text x="195" y="129">0</text><text x="319" y="129">4</text>
+                  <text x="195" y="151">Wavelength offset (Å)</text></g>
+                <path id="solar-flux" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+          <figcaption id="shared-caption">Select <code>emit</code> on either branch to trace it back to its definition. Here <code>d</code> is the optical thickness Δ<i>τ</i> and <code>e</code> is the transmission exp(−<i>d</i>). Select the <a href="#spectra" class="to-solar">Hα profile</a> to explore the calculation at each wavelength.</figcaption>
+        </figure>
+        <details id="shared-evidence">
+          <summary>Inspect the integral that Lean checked</summary>
+          <p>The variable <i>t</i> = <i>τ</i>/<i>d</i> runs from 0 at the top to 1 at the bottom. The first definition below specifies the Bézier curve. The theorem equates its attenuated integral to <code>emit</code> for any real <i>S</i><sub>0</sub>, <i>S</i><sub>1</sub> and <i>C</i>, provided <i>d</i> &gt; 0.</p>
+          <h3>Proof.lean <small>integrate_kernel</small></h3>
+          <pre id="integral-proof"></pre>
+          <p>The proof assumes this curve describes the source within a layer. How faithfully the curve represents a stellar atmosphere and how accurately a computer evaluates the sum are separate questions.</p>
+          <details><summary>Full proof file</summary><pre id="full-proof"></pre></details>
+          <p><a href="E04-evidence.zip" download>Download the Lean source, recorded results and audit scripts (ZIP)</a></p>
+        </details>
+        <details>
+          <summary>Trace the solar Hα profile to the compiled function</summary>
+          <p>In an experimental build of SMElib, the plane-parallel transfer routine <code>TBINTG</code> called <code>e04_emit</code> whenever 0.001 ≤ <i>d</i> &lt; 100. SME kept its usual treatment of thinner and thicker steps. The caller supplied the transmission it had already calculated.</p>
+          <p>We traced <span id="solar-hits"></span> calls to this function in the calculation of the 1,001 solar Hα samples shown here. The <a href="#spectra">stellar spectra</a> show how often SME uses the function at each wavelength.</p>
+          <h3>SMElib <small>Experimental change to TBINTG</small></h3>
+          <pre id="sme-patch"></pre>
+          <p>The Lean proof log and the build record identify the same <code>Kernel.lean</code> file by its SHA-256 digest.</p>
+          <pre id="kernel-digest"></pre>
+        </details>
+
+        <h3 class="python-title">Using the function in Python</h3>
+        <p>We compiled <code>emit</code> and exported its double-precision version as <code>e04_emit</code>. Python calls it directly from the loaded library <code>lib</code>. We never had to rewrite the formula in Python.</p>
+        <div class="comparison">
+          <fieldset class="presets profiles">
+            <legend>Source function</legend>
+            <label><input type="radio" name="profile" value="ramp" checked> Increases with depth</label>
+            <label><input type="radio" name="profile" value="fall"> Decreases with depth</label>
+            <label><input type="radio" name="profile" value="flat"> Constant</label>
+          </fieldset>
+          <div class="python-example">
+            <pre class="snippet"><code id="python-call">from math import exp
+d = <span id="step"></span>
+e = exp(-d)
+S0, S1, C = <span data-symbol="s0"></span>, <span data-symbol="s1"></span>, <span data-symbol="c"></span>
+B = lib.<strong>e04_emit</strong>(d, e, <span data-symbol="s0">S0</span>, <span data-symbol="s1">S1</span>, <span data-symbol="c">C</span>)
+print(B)</code></pre>
+            <div class="result-line"><span>Precomputed output</span><output id="python-result" aria-label="Precomputed Python output" aria-live="polite"></output></div>
+          </div>
+        </div>
+        <p class="record-note">Each profile displays precomputed values from a Python call to the compiled library. Your browser does not run Python or Lean.</p>
+        <details>
+          <summary>Follow the definition from Lean to the compiled library</summary>
+          <p>The wrapper <code>emit64</code> calls <code>emit</code> with double-precision inputs. The <code>@[export e04_emit]</code> annotation gives that wrapper the name Python uses. The compiler generates C code, which we then build into the library.</p>
+          <h3>Kernel.lean</h3><pre id="original-source"></pre>
+          <details><summary>Kernel.c, generated by Lean</summary><pre id="generated-c"></pre></details>
+        </details>
+        <div class="next-check">
+          <p>Scientific software rarely stands still. We may discover a faster algorithm, introduce a new approximation or extend the underlying physical model. Years later, the person making these changes may never have met the original developer.</p>
+          <p>Because the proofs refer directly to the definition used in the computation, we can check them again whenever that definition changes. If a proof fails, we need to ask whether the code, the assumptions or the proof itself needs to change.</p>
+          <p><em>What happens if we change the function now?</em></p>
+          <button id="open-checks" type="button">Verification →</button>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="verification" aria-labelledby="verification-tab" tabindex="0" hidden>
+        <p>What would happen if we accidentally swapped the source values at the top and bottom of the layer? Choose a version of the code to see which proofs Lean could still check. The equation below stays fixed as a reference.</p>
+        <fieldset class="presets">
+          <legend>Choose a version of the Lean code</legend>
+          <label><input type="radio" name="version" value="shared" checked> Original</label>
+          <label><input type="radio" name="version" value="equivalent"> Reorder terms</label>
+          <label><input type="radio" name="version" value="reversed"> Swap endpoints in the sum</label>
+          <label><input type="radio" name="version" value="wrapper"> Swap arguments in the call</label>
+        </fieldset>
+
+        <div class="comparison">
+          <div>
+            <h3>Lean source <small>Kernel.lean</small></h3>
+            <pre class="snippet"><code id="sum-code"></code></pre>
+            <h3>Double-precision call <small>emit64</small></h3>
+            <pre class="snippet"><code id="call-code"></code></pre>
+          </div>
+          <div>
+            <h3>Precomputed results <small>Lean 4.19.0</small></h3>
+            <table aria-label="Selected proof checks from the recorded run">
+              <tbody>
+                <tr><th scope="row">Constant source</th><td data-proof="flat"></td></tr>
+                <tr><th scope="row">Linear gradient</th><td data-proof="ramp"></td></tr>
+                <tr><th scope="row">Reversing the gradient</th><td data-proof="reversal"></td></tr>
+                <tr><th scope="row">Exact integral identity</th><td data-proof="integrate_kernel"></td></tr>
+                <tr><th scope="row">Argument order in the call</th><td data-proof="export_order"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="interpretation" role="status" aria-atomic="true" id="outcome"></div>
+        <p class="record-note">Five of the eight checks are shown. We ran Lean on all four versions in advance. Only the original function was linked into SME.</p>
+
+        <details id="numbers">
+          <summary>How much difference does swapping the endpoints make?</summary>
+          <p>In a separate numerical experiment we called the original compiled function twice, first with the intended inputs and then with the endpoints exchanged. Each entry gives the absolute error in <i>B</i> relative to an independent high-precision integral at <i>d</i> = 1. The experimental tolerance was 10<sup>−12</sup>.</p>
+          <table aria-label="Precomputed absolute errors in the contribution from the layer">
+            <thead><tr><th scope="col">Source profile</th><th scope="col">Original inputs</th><th scope="col">Swapped inputs</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Constant, <i>S</i> = 1</th><td data-error="flat"></td><td data-error="flat"></td></tr>
+              <tr><th scope="row">Linear, 0 to 1</th><td data-error="ramp"></td><td data-error="ramp"></td></tr>
+            </tbody>
+          </table>
+          <p>For a source that increases linearly from 0 to 1, exchanging the inputs changes <i>B</i> from <span data-example="lean"></span> to <span data-example="swapped"></span>. For a constant source, exchanging equal inputs leaves the answer unchanged.</p>
+        </details>
+        <details>
+          <summary>Inspect the selected source and proof record</summary>
+          <p>The source below matches the SHA-256 digest in the archived log. All four versions used the same proof file. In the two deliberately broken versions, Lean marks any proof it could not complete with <code>sorryAx</code> in the log. We rejected both versions.</p>
+          <h3>Kernel.lean</h3><pre id="kernel-source"></pre>
+          <h3>Lean log</h3><pre id="proof-log"></pre>
+          <details><summary>Proof.lean</summary><pre id="proof-source"></pre></details>
+        </details>
+
+        <div class="precision">
+          <h3>How accurately does the computer evaluate the sum?</h3>
+          <p>The equality we proved holds for real numbers. A computer rounds intermediate results. For thin layers, the formula for each weight <a href="derivation.html#cancellation">subtracts nearly equal numbers</a>, and the rounding errors can dominate the difference.</p>
+          <p>We compared the compiled function with independent numerical integration at 75-digit working precision. On a grid that deliberately samples the thin end of the range, <span id="above-tolerance"></span> of <span id="local-total"></span> inputs exceeded our illustrative absolute tolerance of 10<sup>−12</sup> in <i>B</i>. The original SME expression gave the same results.</p>
+        </div>
+        <details id="thin-steps">
+          <summary>Why can an approximate formula give a more accurate answer?</summary>
+          <p>For <i>d</i> &lt; 0.001 SME uses a Taylor expansion of the weights. At <i>d</i> = 0.0009 with a constant source of 1, we evaluated both formulas in double precision. We forced the direct formula outside its usual range for this comparison.</p>
+          <table aria-label="Absolute errors for a thin layer with constant source">
+            <thead><tr><th scope="col">Formula</th><th scope="col">Absolute error in <i>B</i></th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Direct evaluation</th><td id="thin-direct"></td></tr>
+              <tr><th scope="row">Taylor expansion</th><td id="thin-taylor"></td></tr>
+            </tbody>
+          </table>
+          <p>The expansion avoids the subtraction that loses precision. In a separate experiment we used Lean to prove that the Taylor approximation changes the integral by at most <i>d</i><sup>4</sup>/18 when <i>d</i>, <i>S</i><sub>0</sub>, <i>S</i><sub>1</sub> and <i>C</i> all lie between 0 and 1. This bound covers truncation in real arithmetic. It does not include rounding.</p>
+          <details><summary>Thin-layer definition and proof in Lean</summary>
+            <h3>Kernel.lean <small>E03</small></h3><pre id="thin-source"></pre>
+            <h3>Proof.lean <small>error_bound</small></h3><pre id="thin-bound"></pre>
+            <details><summary>Full proof file</summary><pre id="thin-proof"></pre></details>
+          </details>
+        </details>
+        <p class="more"><a href="#spectra">Stellar spectra →</a></p>
+      </section>
+      <section role="tabpanel" id="spectra" aria-labelledby="spectra-tab" tabindex="0" hidden>
+        <p>How often does SME use the formula from the proof? Choose an atmosphere and a spectral line, then move along the profile to see how many times SME called <a href="#implementation"><code>emit</code></a> at each wavelength.</p>
+        <figure class="line-experiment" aria-labelledby="line-caption">
+          <div class="line-choices">
+            <label>Atmosphere
+              <select id="star-model">
+                <option value="sun">Solar · 5777 K</option>
+                <option value="metal_poor_tos">Metal-poor · 6500 K</option>
+              </select>
+            </label>
+            <label>Spectral line
+              <select id="star-line">
+                <option value="3933.663">Ca II K · 3933.663 Å</option>
+                <option value="6562.797" selected>Hα · 6562.797 Å</option>
+                <option value="8498.02">Ca II · 8498.020 Å</option>
+              </select>
+            </label>
+          </div>
+          <svg id="line-chart" role="img" aria-labelledby="line-title line-desc">
+            <title id="line-title">Synthetic line profile</title>
+            <desc id="line-desc">Normalised flux within five ångströms of line centre. The marker shows the sample selected with the slider.</desc>
+            <g id="line-grid"></g>
+            <path id="line-flux" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+            <line id="line-guide" stroke="#9c4c09" stroke-dasharray="4 3"/>
+            <circle id="line-point" r="5" fill="#9c4c09" stroke="#fff" stroke-width="1.5"/>
+          </svg>
+          <div class="line-slider"><input id="sample" type="range" min="0" max="1000" value="500" step="1" aria-label="Wavelength within the selected line"></div>
+          <output id="sample-values" for="star-model star-line sample">
+            <span>Wavelength <strong id="sample-wl"></strong></span>
+            <span>Normalised flux <strong id="sample-flux"></strong></span>
+            <span><span>Calls to <code>emit</code></span> <strong id="sample-calls"></strong></span>
+          </output>
+          <figcaption id="line-caption">Each point combines 16 rays through a model atmosphere. The line and continuum calculations together take 1,728 layer steps per wavelength. SME uses the compiled function for steps with 0.001 ≤ Δ<i>τ</i> &lt; 100. All profiles and counts are precomputed.</figcaption>
+        </figure>
+        <details>
+          <summary>How did replacing the function affect these spectra?</summary>
+          <p>We ran the original and modified versions of the plane-parallel solver on the same PySME opacities and source functions. With fused multiply-add disabled in both builds, the normalised fluxes agreed exactly at all 6,006 wavelength samples. The graph shows their common values. We counted <span id="all-hits"></span> calls to the new function in a separate run that counted calls and reproduced the same ray intensities.</p>
+          <p>In a separate comparison with the distributed SMElib binary, both builds differed from the reference by more than 10<sup>−10</sup> at three samples near 8498 Å in the metal-poor model. The largest absolute difference was 1.07 × 10<sup>−10</sup>. The differences were sensitive to the compiler’s treatment of multiply-add operations.</p>
+          <p>We used two plane-parallel MARCS atmospheres and a list of three lines. We assumed local thermodynamic equilibrium. The comparison tests the effect of replacing one calculation. It leaves open how well the model describes an observed star.</p>
+          <p><a href="E04-evidence.zip" download>Download the spectra and the supporting evidence (ZIP)</a></p>
+        </details>
+      </section>
+      <footer class="reuse">Mingjie Jian · 2026 &nbsp; · &nbsp;
+        <a href="reuse.txt">Code, content licences and attribution</a> &nbsp; · &nbsp;
+        <a href="CITATION.cff" download>How to cite this work (CFF)</a>
+      </footer>
+    </article>
+  </main>
+  <script src="layer.js"></script>
+  <script src="presets.js"></script>
+  <script src="implementation.js"></script>
+  <script src="spectra.js"></script>
+  <script>
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    function selectTab(selected) {
+      const hash = '#' + selected.getAttribute('aria-controls');
+      if (location.hash !== hash) history.replaceState(null, '', hash);
+      for (const tab of tabs) {
+        const active = tab === selected;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+      }
+    }
+    function followTabLink() {
+      const target = tabs.find(tab => tab.getAttribute('aria-controls') === location.hash.slice(1));
+      if (target) selectTab(target);
+    }
+    followTabLink();
+    window.addEventListener('hashchange', followTabLink);
+    document.getElementById('open-checks').addEventListener('click', () => {
+      const target = document.getElementById('verification-tab');
+      selectTab(target);
+      target.focus({preventScroll: true});
+      document.querySelector('.formal').scrollIntoView({block: 'start'});
+    });
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => selectTab(tab));
+      tab.addEventListener('keydown', event => {
+        const next = {
+          ArrowRight: (i + 1) % tabs.length,
+          ArrowLeft: (i + tabs.length - 1) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1
+        }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        selectTab(tabs[next]);
+        tabs[next].focus();
+      });
+    });
+  </script>
+</body>
+</html>

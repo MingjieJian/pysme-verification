@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Derivation · Executable Scientific Knowledge in Stellar Radiative Transfer</title>
+  <link rel="stylesheet" href="transfer.css">
+  <style>
+    article { padding-top: 1.6rem; }
+    .back { display: inline-block; margin-bottom: 2rem; }
+    #physics, #approximation { scroll-margin-top: 2rem; }
+    section {
+      margin: 0 0 0 clamp(2rem, 5vw, 3.5rem);
+      font-size: 1.15rem;
+      line-height: 1.65;
+    }
+    section + section { margin-top: 2.25rem; }
+    section > p { margin-top: 1em; }
+    h2 {
+      position: relative;
+      font-size: clamp(1.32rem, 2.65vw, 1.7rem);
+      font-weight: 400;
+      line-height: 1.27;
+      letter-spacing: -.012em;
+    }
+    h2 span {
+      position: absolute;
+      right: calc(100% + clamp(.75rem, 2vw, 1.3rem));
+      color: #536c83;
+      font-variant-numeric: lining-nums;
+    }
+    .substitution {
+      border-block: 1px solid #c2cdd5;
+      padding: 1rem 0;
+      margin: 1.35rem 0;
+      break-inside: avoid;
+    }
+    .substitution .equation { margin: .25em auto .55em; }
+    .substitution.zero-through :is(.equation, .working) .through,
+    .substitution.zero-within :is(.equation, .working) .within {
+      opacity: .45;
+    }
+    .working {
+      display: grid;
+      grid-template-columns: max-content 1em max-content;
+      justify-content: center;
+      align-items: baseline;
+      gap: .14em .3em;
+      margin: 0 auto .8em;
+      font-size: clamp(1.1rem, 2.75vw, 1.35rem);
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+    .working .rhs { text-align: left; }
+    .working .approx { grid-column: 2; }
+    .equation-controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0 1.65rem;
+      max-width: 32rem;
+      margin: auto;
+      font-size: 1rem;
+      text-align: center;
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+    .equation-controls input {
+      display: block;
+      width: 100%;
+      margin: 0;
+      height: 1.9rem;
+      accent-color: #50677b;
+      cursor: pointer;
+    }
+    #eq-incident { accent-color: var(--blue); }
+    #eq-source { accent-color: var(--gold); }
+    .substitution p {
+      color: #405466;
+      text-align: center;
+      font-size: .93rem;
+      line-height: 1.45;
+      margin: .35rem auto 0;
+    }
+    .substitution a { color: inherit; text-underline-offset: .15em; }
+    .cases { margin: 1em 0; }
+    .cases div {
+      display: grid;
+      grid-template-columns: 5em 1fr;
+      align-items: baseline;
+      gap: .8em;
+      padding: .35em 0;
+    }
+    .cases dt { text-align: right; }
+    .cases dd { margin: 0; }
+    .cases [aria-current="true"] dt { font-weight: bold; }
+    .cases [aria-current="true"] dt::before { content: "→ "; color: #405466; }
+    #profiles .layer-experiment { gap: 1.25rem; }
+    #profile-plot { overflow: visible; }
+    #profile-plot text { fill: #33485b; }
+    #profile-plot .handle { cursor: ns-resize; touch-action: none; }
+    #profile-plot .handle:hover .point,
+    #profile-plot .handle:active .point { stroke: #172c40; }
+    #profile-plot .handle, #profile-plot .handle * { user-select: none; }
+    .profile-options {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 .85rem;
+      font-size: 1rem;
+    }
+    .profile-options th, .profile-options td { text-align: left; padding: 0; }
+    .profile-options th { border-bottom: 1px solid #b8c1c9; font-weight: normal; }
+    .profile-options :is(th,td):last-child { text-align: right; }
+    .profile-options td label {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      cursor: pointer;
+      padding: .28rem 0;
+      gap: .45rem;
+    }
+    .profile-options input[type=radio] {
+      margin: 0;
+      width: 1rem;
+      height: 1rem;
+      accent-color: var(--blue);
+    }
+    .profile-options tr.selected { color: var(--blue); font-weight: bold; }
+    #profiles input[type=range] { margin-bottom: .28rem; accent-color: var(--blue); }
+    #profiles #control-value { accent-color: var(--gold); }
+    #profiles .inactive { opacity: .5; }
+    #profiles input:disabled { cursor: default; }
+    #profiles { scroll-margin-top: 1rem; }
+    #profile-match {
+      color: var(--blue);
+      text-align: center;
+      font-style: italic;
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+    #profile-match:not(:empty) { margin-top: .65rem; }
+    #approximation a { color: #405466; text-underline-offset: .15em; }
+    .bezier-formula { text-wrap: balance; }
+    .bezier-formula span { white-space: nowrap; }
+    .bezier-formula .boundary { color: var(--blue); }
+    .bezier-formula .control { color: var(--gold); }
+    .equation math { font-size: 1em; }
+    .weighted-sum {
+      width: fit-content;
+      border: 1px solid #8498a6;
+      padding: .32em .85em;
+    }
+    .derivation {
+      border-block: 1px solid #c2cdd5;
+      padding-block: .75rem;
+      margin: 1.35rem 0;
+    }
+    .derivation summary { color: var(--blue); cursor: pointer; }
+    .derivation summary::marker { font-size: .8em; }
+    .derivation p { margin-top: 1em; }
+    .derivation .equation { font-size: 1.25rem; }
+    .derivation .weights {
+      display: grid;
+      justify-content: center;
+      justify-items: start;
+      row-gap: 1.25em;
+    }
+    #cancellation { scroll-margin-top: 1rem; }
+    #cancellation .layer-controls { width: 100%; max-width: none; }
+    #cancellation input { accent-color: var(--blue); margin: .2rem 0; }
+    #cancellation output { font-variant-numeric: lining-nums tabular-nums; }
+    .depth-stops { display: flex; justify-content: space-between; margin-bottom: .65rem; }
+    .depth-stops button {
+      text-decoration: none;
+      font-size: 1rem;
+      padding: .25rem 0;
+      min-width: 1.6em;
+    }
+    .depth-stops button:is(:hover,[aria-pressed="true"]) {
+      color: var(--blue);
+      text-decoration: underline;
+      font-weight: bold;
+    }
+    .direct-results {
+      display: grid;
+      grid-template-columns: repeat(3,minmax(0,1fr));
+      font-size: 1rem;
+      text-align: center;
+      margin: 0;
+    }
+    .direct-results div {
+      border-top: 1px solid #d6dfe4;
+      padding: .55rem .1rem;
+    }
+    .direct-results dt { color: #405466; }
+    .direct-results dt i { font-size: 1.1em; }
+    .direct-results dd { margin: 0; line-height: 1.6; }
+    .direct-results .measured { color: var(--gold); font-weight: bold; }
+    #error-plot { max-width: none; display: block; width: 100%; cursor: crosshair; }
+    #error-plot text { fill: #33485b; font-size: 14px; }
+    #error-plot .axis-title { font-size: 16px; }
+    .difference {
+      margin: 1.2rem auto;
+      display: grid;
+      grid-template-columns: max-content max-content;
+      justify-content: center;
+      align-items: baseline;
+      gap: .25rem .5rem;
+      break-inside: avoid;
+    }
+    .difference dt { text-align: right; }
+    .difference dd { margin: 0; font: .93rem/1.7 ui-monospace,Menlo,monospace; }
+    .difference strong { color: var(--gold); }
+    @media screen and (max-width: 620px) {
+      .direct-results { grid-template-columns: 1fr; }
+      .direct-results div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0 .75rem;
+        padding: .22rem 0;
+      }
+      .direct-results dd { margin-left: auto; }
+      .direct-results .measured { font-size: .92em; }
+      .depth-stops button:nth-child(even) { visibility: hidden; }
+      .difference { grid-template-columns: 1fr; gap: 0; }
+      .difference dt { text-align: left; margin-top: .4rem; }
+      .difference dd { font-size: min(.94rem,4.1vw); }
+    }
+    @media screen and (max-width: 760px) {
+      .layer { margin-left: calc(-1 * clamp(2rem, 5vw, 3.5rem)); }
+      .formal, .substitution, .source-integral {
+        margin-left: calc(-1 * clamp(2rem, 5vw, 3.5rem));
+      }
+      .source-integral { font-size: min(1.36rem, 4.1vw); }
+      .equation-controls { gap: 0 .8rem; }
+      .cases div { grid-template-columns: 4.8em 1fr; gap: .55em; }
+    }
+    @media screen and (max-width: 480px) {
+      .derivation .equation { font-size: min(1.2rem, 4.5vw); }
+      .derivation .weights { justify-content: safe center; }
+      .working { font-size: clamp(.94rem, 4.45vw, 1.12rem); gap: .25em .16em; }
+      .substitution .equation { font-size: clamp(1rem, 4.9vw, 1.2rem); }
+      .equation-controls { gap: 0 .55rem; }
+    }
+    @media print {
+      .equation-controls, .substitution p { display: none; }
+      .back { display: none; }
+      h2 { break-after: avoid; font-size: 15pt; }
+      section + section { margin-top: 18pt; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <a class="back" href="index.html">← Back to the interactive model</a>
+      <header>
+        <h1>Executable Scientific Knowledge in Stellar Radiative Transfer</h1>
+        <p class="subtitle">A proof of concept using the stellar spectral synthesis code Spectroscopy Made Easy (SME)</p>
+        <p class="author">Mingjie Jian</p>
+      </header>
+
+      <section id="background">
+        <h2><span>1.</span> Background and motivation</h2>
+        <p>As students, we often encounter a new field of science through a textbook. We learn the physical laws, examine the assumptions behind a model and follow the author’s derivation of the equations that describe it. But the printed page is static. What happens if we change one of those assumptions? When does an approximation break down? To explore these questions, we often have to work through the derivation again or write a program of our own.</p>
+
+        <p>As researchers using existing scientific software, we often face the reverse problem. We can readily run a program to make a prediction, yet tracing that prediction back to the physical assumptions, mathematical derivations and numerical approximations behind it can be difficult. Establishing the conditions under which those approximations hold can be harder still.</p>
+
+        <p><em>What if the knowledge contained in a textbook could itself be explored, executed and verified?</em></p>
+
+        <p>Imagine a textbook in which students could vary an assumption as they read and see how the model’s predictions change. Researchers could use the equations on the page directly in their own calculations and trace each result back to the assumptions and derivations behind it. If we revised an approximation or tried a new numerical method, we could use the mathematical relationships and physical constraints in the book to check whether the new calculation still met our scientific requirements.</p>
+
+        <p>We call this <strong>executable scientific knowledge</strong>.</p>
+
+        <p>Expressing scientific knowledge in this form has long required considerable time and expertise. Even for a simple problem in physics, it can take substantial effort to write the code, turn the mathematical derivation into a proof that a computer can check and keep the two consistent as the code evolves. For scientific software developed over decades, we face the additional task of reconstructing the reasoning behind the calculations.</p>
+
+        <p>Recent advances in generative AI and formal verification give us an opportunity to revisit this problem. AI can help us read the scientific literature, interpret existing code, reconstruct mathematical derivations and draft both executable code and formal proofs. A proof checker can then verify whether a conclusion follows from the stated assumptions, independently of the AI that proposed the proof.</p>
+
+        <p>As AI takes on a larger role in research, executable scientific knowledge could give scientists and AI systems a common set of assumptions, equations and proofs that anyone can independently check.</p>
+
+        <p>To explore this idea, we turn to radiative transfer in stellar atmospheres. Our example comes from Spectroscopy Made Easy (SME), an open-source software package for analysing stellar spectra. Since its introduction in 1996, SME has continued to evolve and is now widely used in astronomy. Starting from the equation of radiative transfer, we will derive one of the numerical approximations used in SME and examine when it holds and how accurate it is. We will then see how to use the same mathematical definition in a formal proof of an error bound and in the calculation of stellar spectra.</p>
+
+        <p>As you read, you can vary the physical conditions, try different approximations and see how your choices affect the results.</p>
+      </section>
+
+      <section id="physics">
+        <h2><span>2.</span> A physical problem</h2>
+        <p>The light we see from a star carries a wealth of information about its atmosphere. By measuring how the intensity of that light varies with wavelength, astronomers can infer the star’s temperature, surface gravity and chemical composition. To interpret those measurements, we first need to understand what happens to light as it travels through a stellar atmosphere.</p>
+
+        <p>Let us focus on a single wavelength and follow a ray of light through one thin layer of the atmosphere. Radiation from deeper in the star enters the layer from below. The gas absorbs some of this radiation and emits light of its own. How much light emerges at the top?</p>
+
+        <p>We need three quantities to describe this process. For now, we assume that the gas absorbs and emits light without scattering it.</p>
+
+        <p><strong>Specific intensity</strong> (<i>I</i>) measures how much radiation travels in a particular direction at our chosen wavelength. We write <i>I</i><sub>in</sub> for the intensity entering the layer and <i>I</i><sub>out</sub> for the intensity emerging from it.</p>
+
+        <p><strong>Optical thickness</strong> (Δ<i>τ</i>) measures how strongly the layer attenuates the incoming light. It depends on both the distance the light travels through the gas and how strongly the gas absorbs light at that wavelength.</p>
+
+        <p><strong>The source function</strong> (<i>S</i>) describes how efficiently the gas emits light relative to its ability to absorb it. We define <i>S</i> as the ratio of the emission coefficient to the absorption coefficient. It has the same units as specific intensity, so we can compare it directly with <i>I</i><sub>in</sub>.</p>
+
+        <p><em>If we increase the optical thickness of the layer, does the emerging light always grow fainter?</em></p>
+
+        <figure class="layer" id="layer-figure" aria-labelledby="layer-caption">
+          <div class="layer-experiment">
+            <svg viewBox="0 0 400 316" role="img" aria-labelledby="ray-title ray-desc">
+              <title id="ray-title">A ray travelling upwards through a stellar atmosphere</title>
+              <desc id="ray-desc">The blue part of the ray represents transmitted incident light. The gold part represents light emitted within the layer that reaches the ray.</desc>
+              <defs>
+                <pattern id="gas" width="27" height="23" patternUnits="userSpaceOnUse">
+                  <circle cx="3" cy="6" r=".9" fill="#526d82"/>
+                  <circle cx="17" cy="18" r=".7" fill="#526d82"/>
+                </pattern>
+              </defs>
+              <rect id="slab" x="5" y="90" width="390" height="148" fill="#d3dfe7"/>
+              <rect id="slab-dots" x="5" y="90" width="390" height="148" fill="url(#gas)"/>
+              <path d="M5 90H395 M5 238H395" stroke="#8498a6" fill="none"/>
+              <g fill="#405466" font-size="16">
+                <text x="18" y="112">τ = 0</text>
+                <text x="18" y="225">τ = Δτ</text>
+              </g>
+              <path d="M200 287V51" stroke="#627180" stroke-dasharray="3 5"/>
+              <path id="blue-ray" fill="#3275a9"/>
+              <path id="gold-ray" fill="#dc8737"/>
+              <path id="ray-tip" fill="#22384a"/>
+              <g text-anchor="middle">
+                <text x="200" y="16" font-style="italic">I<tspan baseline-shift="sub" font-size="12" font-style="normal">out</tspan></text>
+                <text x="200" y="307" font-style="italic">I<tspan baseline-shift="sub" font-size="12" font-style="normal">in</tspan></text>
+                <g fill="#215f91">
+                  <text x="76" y="40">Transmitted</text>
+                  <text id="transmitted" x="76" y="65">0.368</text>
+                </g>
+                <g fill="#9c4c09">
+                  <text x="324" y="40">Emitted here</text>
+                  <text id="emitted" x="324" y="65">0.253</text>
+                </g>
+              </g>
+              <path id="blue-guide" stroke="#215f91" fill="none"/>
+              <path id="gold-guide" stroke="#9c4c09" fill="none"/>
+              <g fill="#405466" font-style="italic" font-size="16">
+                <text x="18" y="164">Atmospheric</text>
+                <text x="18" y="184">layer</text>
+                <text x="265" y="174">Constant S</text>
+              </g>
+            </svg>
+            <div class="layer-controls" role="group" aria-label="Layer properties">
+              <label for="incident"><span>Incident intensity, <i>I</i><sub>in</sub></span><output id="incident-val" for="incident">1.00</output></label>
+              <input type="range" id="incident" min="0" max="2" step="0.05" value="1" aria-label="Incident intensity">
+              <label for="thickness"><span>Optical thickness, Δ<i>τ</i></span><output id="thickness-val" for="thickness">1.00</output></label>
+              <input type="range" id="thickness" min="0" max="5" step="0.05" value="1" aria-label="Optical thickness">
+              <label for="source"><span>Source function, <i>S</i></span><output id="source-val" for="source">0.40</output></label>
+              <input type="range" id="source" min="0" max="2" step="0.05" value="0.4" aria-label="Source function">
+              <div class="result"><span id="out-label">Emerging intensity, <i>I</i><sub>out</sub></span><output id="emergent" aria-labelledby="out-label" for="incident thickness source">0.621</output></div>
+              <button type="button" id="restore-layer">Reset values</button>
+            </div>
+          </div>
+          <figcaption id="layer-caption"><strong>Figure 1.</strong> The width of the ray represents intensity in relative units. Blue shows how much light from below survives absorption. Gold shows the contribution from the layer itself. Here the source function <i>S</i> is constant throughout the layer.</figcaption>
+        </figure>
+
+        <p>As you increase the optical thickness, the emerging light can grow fainter or brighter. For one particular choice of the source function, the intensity stays the same however thick the layer becomes.</p>
+
+        <p>To see why, follow the two contributions in Figure 1. Some of the light entering from below survives the journey through the entire layer. Light emitted within the layer has a shorter distance to travel, depending on where it originates. The formal solution of the radiative transfer equation adds these contributions together.</p>
+
+        <div class="equation formal" aria-label="Formal solution of the radiative transfer equation">
+          <span><i>I</i><sub>out</sub> =</span>
+          <span class="through"><i>I</i><sub>in</sub> e<sup>−Δ<i>τ</i></sup></span>
+          <span>+</span>
+          <math class="within" display="block" aria-label="Integral from zero to delta tau of S of tau times e to the minus tau, with respect to tau">
+            <msubsup><mo>∫</mo><mn>0</mn><mrow><mi mathvariant="normal">Δ</mi><mi>τ</mi></mrow></msubsup>
+            <mrow><mi>S</mi><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo></mrow>
+            <msup><mi mathvariant="normal">e</mi><mrow><mo>−</mo><mi>τ</mi></mrow></msup>
+            <mspace width="0.16em"></mspace><mi mathvariant="normal">d</mi><mi>τ</mi>
+          </math>
+          <span class="term-label through">
+            <svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true"><path d="M1 0Q1 5 8 5H53Q60 5 60 12Q60 5 67 5H112Q119 5 119 0"/></svg>
+            Transmitted radiation
+          </span>
+          <span class="term-label within">
+            <svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true"><path d="M1 0Q1 5 8 5H53Q60 5 60 12Q60 5 67 5H112Q119 5 119 0"/></svg>
+            Radiation from the layer
+          </span>
+        </div>
+
+        <p>We measure optical depth <i>τ</i> inwards along the ray, from zero at the upper boundary to Δ<i>τ</i> at the lower boundary. Light emitted at depth <i>τ</i> reaches the top with a fraction e<sup>−<i>τ</i></sup> of its original intensity. The integral sums the contributions from all depths, each weighted by this fraction.</p>
+
+        <p>In Figure 1 we assumed that the source function <i>S</i> was constant throughout the layer. We can therefore take <i>S</i> outside the integral and integrate the exponential exactly.</p>
+
+        <div class="substitution" id="constant-source">
+          <div class="equation">
+            <i>I</i><sub>out</sub> =
+            <span class="through"><i>I</i><sub>in</sub> e<sup>−Δ<i>τ</i></sup></span> +
+            <span class="within"><i>S</i> (1 − e<sup>−Δ<i>τ</i></sup>)</span>
+          </div>
+          <div class="working">
+            <span><i>I</i><sub>out</sub></span><span>=</span>
+            <span class="rhs">
+              <span class="through"><span data-value="incident"></span> × e<sup>−<span data-value="thickness"></span></sup></span> +
+              <span class="within"><span data-value="source"></span> × (1 − e<sup>−<span data-value="thickness"></span></sup>)</span>
+            </span>
+            <span class="approx">≈</span>
+            <span class="rhs"><span class="through" id="eq-through"></span> + <span class="within" id="eq-within"></span></span>
+            <span class="approx">≈</span><span class="rhs" id="eq-total"></span>
+          </div>
+          <div class="equation-controls" role="group" aria-label="Adjust the values in the equation and Figure 1">
+            <label><span class="through"><i>I</i><sub>in</sub></span> = <span data-value="incident"></span>
+              <input type="range" id="eq-incident" aria-label="Incident intensity in the equation">
+            </label>
+            <label>Δ<i>τ</i> = <span data-value="thickness"></span>
+              <input type="range" id="eq-thickness" aria-label="Optical thickness in the equation">
+            </label>
+            <label><span class="within"><i>S</i></span> = <span data-value="source"></span>
+              <input type="range" id="eq-source" aria-label="Source function in the equation">
+            </label>
+          </div>
+          <p>These controls also update <a href="#layer-figure">Figure 1</a>. Each contribution and the total are rounded separately.</p>
+        </div>
+
+        <p>Rearranging the same expression makes it easier to see what happens as the optical thickness increases.</p>
+        <div class="equation"><i>I</i><sub>out</sub> = <i>S</i> + (<i>I</i><sub>in</sub> − <i>S</i>) e<sup>−Δ<i>τ</i></sup></div>
+        <p>As Δ<i>τ</i> increases, the exponential shrinks and the emerging intensity approaches <i>S</i>. The arrow marks the case you have selected.</p>
+        <dl class="cases">
+          <div id="case-fainter"><dt><i>S</i> &lt; <i>I</i><sub>in</sub></dt><dd>The light grows fainter.</dd></div>
+          <div id="case-brighter"><dt><i>S</i> &gt; <i>I</i><sub>in</sub></dt><dd>The light grows brighter.</dd></div>
+          <div id="case-steady"><dt><i>S</i> = <i>I</i><sub>in</sub></dt><dd>The intensity stays the same at every optical thickness.</dd></div>
+        </dl>
+
+        <p>The last case gives us a physical way to understand the source function. In <a href="#layer-figure">Figure 1</a>, set both <i>S</i> and <i>I</i><sub>in</sub> to 1 and increase the optical thickness. The blue part of the ray narrows as the gold part widens by exactly the same amount. At each point along the ray, the gas emits just enough light in that direction to replace what it absorbs. The intensity stays constant even though the gas continues to absorb and emit light.</p>
+
+        <p><em>What happens when the source function varies with depth?</em></p>
+      </section>
+
+      <section id="approximation">
+        <h2><span>3.</span> From physics to a numerical approximation</h2>
+        <p>Temperature, density and the physical state of the gas change with depth in a stellar atmosphere. The source function generally varies with depth as well. The formal solution from the previous section still applies, but we can no longer take <i>S</i> outside the integral.</p>
+
+        <p>A computer model usually represents a stellar atmosphere by a finite set of depth points. At each point we can calculate the source function from the local conditions. To find how much light the gas between two adjacent points contributes, however, we need to know how the source function varies across the entire interval.</p>
+
+        <p><em>What happens between two grid points?</em></p>
+
+        <figure class="layer" id="profiles" aria-labelledby="profile-caption">
+          <div class="layer-experiment">
+            <svg id="profile-plot" viewBox="0 0 430 315" role="img" aria-labelledby="profile-title profile-desc">
+              <title id="profile-title">Source function between two depth points</title>
+              <desc id="profile-desc">The curve shows the assumed source function as optical depth increases from the surface inwards.</desc>
+              <g stroke="#dbe2e7" fill="none">
+                <path d="M50 32H400M50 87H400M50 142H400M50 197H400"/>
+                <path d="M137.5 32V252M225 32V252M312.5 32V252M400 32V252"/>
+              </g>
+              <path d="M50 32V252H400" stroke="#536c83" stroke-width="1.3" fill="none"/>
+              <text x="50" y="17">Source function, <tspan font-style="italic">S</tspan>(<tspan font-style="italic">τ</tspan>)</text>
+              <g text-anchor="end" font-size="16">
+                <text x="36" y="37">2.0</text><text x="36" y="92">1.5</text>
+                <text x="36" y="147">1.0</text><text x="36" y="202">0.5</text><text x="36" y="257">0</text>
+              </g>
+              <g text-anchor="middle" font-size="16">
+                <text x="50" y="276">0</text><text x="137.5" y="276">0.25</text>
+                <text x="225" y="276">0.5</text><text x="312.5" y="276">0.75</text>
+                <text x="400" y="276">1</text>
+                <text x="225" y="305" font-size="17">Optical depth, <tspan font-style="italic">τ</tspan></text>
+              </g>
+              <path id="control-guide" stroke="#ae794b" stroke-width="1.4" stroke-dasharray="5 5" fill="none"/>
+              <path id="source-profile" stroke="#215f91" stroke-width="3" fill="none"/>
+              <g class="handle" data-slider="shallow-value">
+                <circle class="point" r="7" fill="#215f91" stroke="white" stroke-width="2"/>
+                <circle r="21" fill="transparent"/>
+              </g>
+              <g class="handle" data-slider="deep-value">
+                <circle class="point" r="7" fill="#215f91" stroke="white" stroke-width="2"/>
+                <circle r="21" fill="transparent"/>
+              </g>
+              <g class="handle" data-slider="control-value">
+                <path class="point" d="M0 -9L9 0 0 9 -9 0Z" fill="#b65a10" stroke="white" stroke-width="2"/>
+                <circle r="21" fill="transparent"/>
+              </g>
+            </svg>
+            <div class="layer-controls" role="group" aria-label="Choose a source function and adjust its values">
+              <table class="profile-options" aria-label="Emerging intensity for each source function">
+                <thead><tr><th scope="col">Source profile</th><th scope="col"><i>I</i><sub>out</sub></th></tr></thead>
+                <tbody>
+                  <tr><td><label><input type="radio" name="profile" value="constant">Constant</label></td><td id="constant-intensity"></td></tr>
+                  <tr><td><label><input type="radio" name="profile" value="linear">Linear</label></td><td id="linear-intensity"></td></tr>
+                  <tr><td><label><input type="radio" name="profile" value="bezier" checked>Quadratic Bézier</label></td><td id="bezier-intensity"></td></tr>
+                </tbody>
+              </table>
+              <label for="shallow-value"><span>Upper boundary, <i>S</i><sub>0</sub></span><output id="shallow-out" for="shallow-value">0.35</output></label>
+              <input type="range" id="shallow-value" min="0" max="2" step="0.01" value="0.35">
+              <label for="deep-value"><span>Lower boundary, <i>S</i><sub>1</sub></span><output id="deep-out" for="deep-value">1.65</output></label>
+              <input type="range" id="deep-value" min="0" max="2" step="0.01" value="1.65">
+              <div id="control-row">
+                <label for="control-value"><span>Control value, <i>C</i></span><output id="control-out" for="control-value">1.55</output></label>
+                <input type="range" id="control-value" min="0" max="2" step="0.005" value="1.55">
+              </div>
+              <button type="button" id="restore-profile">Reset values</button>
+            </div>
+          </div>
+          <p id="profile-match" role="status"></p>
+          <figcaption id="profile-caption"><strong>Figure 2.</strong> Drag the blue points vertically to change the source function at the two boundaries. The constant approximation uses their mean. The linear profile joins them with a straight line. For the quadratic Bézier curve, drag the orange diamond to change the curvature. This control point guides the curve and need not lie on it. We hold <i>I</i><sub>in</sub> and Δ<i>τ</i> fixed at 1 throughout this experiment.</figcaption>
+        </figure>
+
+        <p>Keep the two blue points fixed and move only the orange diamond. The emerging intensity changes even though the source function at both grid points stays the same. How we fill in the gap between the points affects the spectrum we predict.</p>
+
+        <p>Of the three profiles in Figure 2, SME uses the quadratic Bézier curve for this step in the radiative transfer calculation. It lets the source function vary nonlinearly between the two grid points while preserving the value at each end.</p>
+
+        <p>We can describe a layer of any positive optical thickness using the normalised coordinate <i>t</i> = <i>τ</i>/Δ<i>τ</i>. The upper boundary is at <i>t</i> = 0 and the lower boundary at <i>t</i> = 1. In this coordinate, the quadratic Bézier approximation to the source function is</p>
+
+        <div class="equation bezier-formula">
+          <span><i>S</i>(<i>t</i>) = <span class="boundary"><i>S</i><sub>0</sub></span>(1 − <i>t</i>)<sup>2</sup></span>
+          <span>+ 2<i class="control">C</i> <i>t</i>(1 − <i>t</i>)</span>
+          <span>+ <span class="boundary"><i>S</i><sub>1</sub></span> <i>t</i><sup>2</sup>.</span>
+        </div>
+
+        <p>The blue points give the boundary values <i>S</i><sub>0</sub> and <i>S</i><sub>1</sub>. The height of the orange diamond gives the control value <i>C</i>. In Figure 2 you can choose <i>C</i> freely. In the calculation itself, SME estimates the local slopes of the source function from neighbouring grid points and uses those slopes to determine <i>C</i>.</p>
+
+        <p><em>Can you recover the linear interpolation by moving the control point in <a href="#profiles">Figure 2</a>?</em></p>
+
+        <p>When the control point lies halfway along the straight line joining the two endpoints, <i>C</i> = (<i>S</i><sub>0</sub> + <i>S</i><sub>1</sub>)/2. The terms in <i>t</i><sup>2</sup> then cancel, leaving the linear profile</p>
+
+        <div class="equation"><i>S</i>(<i>t</i>) = <i>S</i><sub>0</sub>(1 − <i>t</i>) + <i>S</i><sub>1</sub> <i>t</i>.</div>
+
+        <p>If all three values are equal, <i>S</i><sub>0</sub> = <i>S</i><sub>1</sub> = <i>C</i>, the line is horizontal. We have recovered the constant source function from <a href="#physics">Section 2</a>.</p>
+
+        <p>We can now calculate how much of the light emerging at the top comes from the layer itself. Let us call this contribution <i>B</i>. It is the second term in the formal solution in <a href="#physics">Section 2</a>.</p>
+
+        <div class="equation">
+          <math display="block">
+            <mi>B</mi><mo>=</mo>
+            <msubsup><mo>∫</mo><mn>0</mn><mrow><mi mathvariant="normal">Δ</mi><mi>τ</mi></mrow></msubsup>
+            <mi>S</mi><mo stretchy="false">(</mo><mi>τ</mi><mo stretchy="false">)</mo>
+            <msup><mi mathvariant="normal">e</mi><mrow><mo>−</mo><mi>τ</mi></mrow></msup>
+            <mspace width=".16em"></mspace><mi mathvariant="normal">d</mi><mi>τ</mi>
+          </math>
+        </div>
+
+        <p>Write <i>d</i> = Δ<i>τ</i> for the optical thickness of the layer. Changing variables from <i>τ</i> to <i>t</i> = <i>τ</i>/<i>d</i> and substituting the quadratic Bézier profile gives</p>
+
+        <div class="equation source-integral bezier-formula">
+          <math display="block">
+            <mi>B</mi><mo>=</mo><mi>d</mi>
+            <msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup>
+            <mrow>
+              <mo>[</mo>
+              <msub class="boundary"><mi>S</mi><mn>0</mn></msub>
+              <msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo>)</mo></mrow><mn>2</mn></msup>
+              <mo>+</mo><mn>2</mn><mi class="control">C</mi><mi>t</mi>
+              <mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo>)</mo></mrow>
+              <mo>+</mo><msub class="boundary"><mi>S</mi><mn>1</mn></msub><msup><mi>t</mi><mn>2</mn></msup>
+              <mo>]</mo>
+            </mrow>
+            <mspace width=".16em"></mspace><msup><mi mathvariant="normal">e</mi><mrow><mo>−</mo><mi>d</mi><mi>t</mi></mrow></msup>
+            <mspace width=".16em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi><mo>.</mo>
+          </math>
+        </div>
+
+        <p>For a given layer, <i>S</i><sub>0</sub>, <i>S</i><sub>1</sub> and <i>C</i> are independent of <i>t</i>. We can take each of them outside its integral and evaluate the three integrals analytically. The result is a weighted sum.</p>
+
+        <div class="equation bezier-formula weighted-sum">
+          <i>B</i> = <i>α</i><span class="boundary"><i>S</i><sub>0</sub></span>
+          + <i>β</i><span class="boundary"><i>S</i><sub>1</sub></span>
+          + <i>γ</i><i class="control">C</i>
+        </div>
+
+        <p>The weights <i>α</i>, <i>β</i> and <i>γ</i> depend only on the optical thickness <i>d</i>.</p>
+
+        <details class="derivation" id="weight-derivation">
+          <summary>Show the analytical derivation</summary>
+          <p>Expanding the quadratic leaves three powers of <i>t</i>. We can integrate each one separately. For <i>n</i> = 0, 1, 2, define</p>
+          <div class="equation">
+            <math display="block">
+              <msub><mi>M</mi><mi>n</mi></msub><mo>=</mo><mi>d</mi>
+              <msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup>
+              <msup><mi>t</mi><mi>n</mi></msup>
+              <msup><mi mathvariant="normal">e</mi><mrow><mo>−</mo><mi>d</mi><mi>t</mi></mrow></msup>
+              <mspace width=".16em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi><mo>.</mo>
+            </math>
+          </div>
+          <p>Direct integration gives <i>M</i><sub>0</sub> = 1 − e<sup>−<i>d</i></sup>. For <i>n</i> = 1 or 2, integration by parts gives</p>
+          <div class="equation">
+            <math display="block">
+              <msub><mi>M</mi><mi>n</mi></msub><mo>=</mo>
+              <msubsup>
+                <mrow><mo>[</mo><mo>−</mo><msup><mi>t</mi><mi>n</mi></msup>
+                  <msup><mi mathvariant="normal">e</mi><mrow><mo>−</mo><mi>d</mi><mi>t</mi></mrow></msup><mo>]</mo>
+                </mrow><mn>0</mn><mn>1</mn>
+              </msubsup>
+              <mo>+</mo><mfrac><mi>n</mi><mi>d</mi></mfrac><msub><mi>M</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>.</mo>
+            </math>
+          </div>
+          <p>The boundary term is −e<sup>−<i>d</i></sup> in both cases. Applying this relation first to <i>M</i><sub>1</sub> and then to <i>M</i><sub>2</sub> gives the three weights for <i>d</i> &gt; 0.</p>
+          <div class="equation weights">
+            <math display="block">
+              <mi>α</mi><mo>=</mo><msub><mi>M</mi><mn>0</mn></msub><mo>−</mo><mn>2</mn><msub><mi>M</mi><mn>1</mn></msub><mo>+</mo><msub><mi>M</mi><mn>2</mn></msub><mo>=</mo>
+              <mfrac>
+                <mrow><msup><mi>d</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn><mi>d</mi><mo>+</mo><mn>2</mn><mo>−</mo><mn>2</mn><msup><mi mathvariant="normal">e</mi><mrow><mo>−</mo><mi>d</mi></mrow></msup></mrow>
+                <msup><mi>d</mi><mn>2</mn></msup>
+              </mfrac>
+            </math>
+            <math display="block">
+              <mi>β</mi><mo>=</mo><msub><mi>M</mi><mn>2</mn></msub><mo>=</mo>
+              <mfrac>
+                <mrow><mn>2</mn><mo>−</mo><mrow><mo>(</mo><mn>2</mn><mo>+</mo><mn>2</mn><mi>d</mi><mo>+</mo><msup><mi>d</mi><mn>2</mn></msup><mo>)</mo></mrow><msup><mi mathvariant="normal">e</mi><mrow><mo>−</mo><mi>d</mi></mrow></msup></mrow>
+                <msup><mi>d</mi><mn>2</mn></msup>
+              </mfrac>
+            </math>
+            <math display="block">
+              <mi>γ</mi><mo>=</mo><mn>2</mn><mrow><mo>(</mo><msub><mi>M</mi><mn>1</mn></msub><mo>−</mo><msub><mi>M</mi><mn>2</mn></msub><mo>)</mo></mrow><mo>=</mo>
+              <mfrac>
+                <mrow><mn>2</mn><mi>d</mi><mo>−</mo><mn>4</mn><mo>+</mo><mrow><mo>(</mo><mn>2</mn><mi>d</mi><mo>+</mo><mn>4</mn><mo>)</mo></mrow><msup><mi mathvariant="normal">e</mi><mrow><mo>−</mo><mi>d</mi></mrow></msup></mrow>
+                <msup><mi>d</mi><mn>2</mn></msup>
+              </mfrac><mo>.</mo>
+            </math>
+          </div>
+        </details>
+
+        <p>You have already used these weights. Each time you move the orange diamond in <a href="#profiles">Figure 2</a>, the page evaluates the weighted sum for <i>d</i> = 1 and adds the transmitted light to give the emerging intensity.</p>
+
+        <p>At this point the problem seems solved. We have chosen a way to describe the source function between grid points and found an exact integral for that profile. All that seems to remain is to translate the formulae into code.</p>
+
+        <p><em>But what happens when we actually ask a computer to evaluate these expressions?</em></p>
+
+        <p>Let us return to a case we already understand. Set the source function everywhere in the layer equal to the incident intensity.</p>
+
+        <div class="equation"><i>S</i><sub>0</sub> = <i>S</i><sub>1</sub> = <i>C</i> = <i>I</i><sub>in</sub> = 1</div>
+
+        <p>From <a href="#physics">Section 2</a> we know that the emerging intensity must be 1 for <em>any</em> optical thickness. This gives us a way to test all three weights together. Their sum should exactly compensate for the light absorbed along the ray.</p>
+
+        <div class="equation"><i>I</i><sub>out</sub> = e<sup>−<i>d</i></sup> + (<i>α</i> + <i>β</i> + <i>γ</i>) = 1</div>
+
+        <p>Try evaluating the <a href="#weight-derivation">analytical expressions</a> directly in double precision. Start at <i>d</i> = 1 and move the slider to the left to make the layer more transparent. For this experiment we use the same expressions at every depth, bypassing the special treatment that SME uses for thin layers.</p>
+
+        <figure class="layer" id="cancellation" aria-labelledby="cancellation-caption">
+          <div class="layer-controls">
+            <label for="log-depth"><span>Optical thickness, <i>d</i></span><output id="depth-readout" for="log-depth"></output></label>
+            <input type="range" id="log-depth" min="-800" max="0" step="1" value="0" aria-label="Optical thickness on a logarithmic scale">
+            <div class="depth-stops" role="group" aria-label="Select an optical thickness"></div>
+          </div>
+          <dl class="direct-results">
+            <div><dt><i>α</i></dt><dd id="direct-alpha"></dd></div>
+            <div><dt><i>β</i></dt><dd id="direct-beta"></dd></div>
+            <div><dt><i>γ</i></dt><dd id="direct-gamma"></dd></div>
+            <div><dt>Expected <i>I</i><sub>out</sub></dt><dd>1</dd></div>
+            <div><dt>Computed <i>I</i><sub>out</sub></dt><dd class="measured" id="direct-intensity"></dd></div>
+            <div><dt>Absolute error</dt><dd id="direct-error"></dd></div>
+          </dl>
+          <svg id="error-plot" role="img" aria-labelledby="error-title error-desc">
+            <title id="error-title">Absolute error in emerging intensity versus optical thickness</title>
+            <desc id="error-desc"></desc>
+            <g id="plot-axes"></g>
+            <path id="error-samples" display="none" fill="none" stroke="#215f91" stroke-width="3.1" stroke-linecap="round" opacity=".68"/>
+            <line id="error-cursor" stroke="#9c4c09" stroke-dasharray="4 3"/>
+            <circle id="error-point" r="5.5" fill="#b65a10" stroke="white" stroke-width="1.5"/>
+          </svg>
+          <figcaption id="cancellation-caption"><strong>Figure 3.</strong> Each blue dot shows the absolute error |<i>I</i><sub>out</sub> − 1| from one direct evaluation in your browser. The orange point marks the selected calculation. Both axes are logarithmic. Exact zeros in the computed error appear in a separate row below the plot. Results can vary across browsers because small differences in the evaluation of the exponential can have a large effect here.</figcaption>
+        </figure>
+
+        <p>At <a href="#cancellation" data-depth="-800"><i>d</i> = 10<sup>−8</sup></a>, we obtained <i>β</i> ≈ 2.22 and <i>I</i><sub>out</sub> ≈ 3.22 in one double-precision calculation. How can a layer that is almost transparent appear to more than triple the intensity of the incoming light?</p>
+
+        <p>Consider just the first weight. Its numerator is the difference between two numbers that become very close as <i>d</i> decreases.</p>
+        <div class="equation">
+          <math display="block">
+            <mi>α</mi><mo>=</mo>
+            <mfrac>
+              <mrow><msup><mi>d</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn><mi>d</mi><mo>+</mo><mn>2</mn><mo>−</mo><mn>2</mn><msup><mi mathvariant="normal">e</mi><mrow><mo>−</mo><mi>d</mi></mrow></msup></mrow>
+              <msup><mi>d</mi><mn>2</mn></msup>
+            </mfrac>
+          </math>
+        </div>
+
+        <p>At <a href="#cancellation" data-depth="-600"><i>d</i> = 10<sup>−6</sup></a>, we can see just how close they are by writing out more digits.</p>
+        <dl class="difference">
+          <dt><i>d</i>² − 2<i>d</i> + 2 =</dt><dd>1.99999800000<strong>1000000000</strong></dd>
+          <dt>2e<sup>−<i>d</i></sup> =</dt><dd>1.99999800000<strong>0999999666</strong>…</dd>
+        </dl>
+        <p>The difference is only about 3.33 × 10<sup>−19</sup>. In a double-precision calculation both terms can round to the very same number.</p>
+        <dl class="difference">
+          <dt><i>d</i>² − 2<i>d</i> + 2 →</dt><dd>1.9999980000010000</dd>
+          <dt>2e<sup>−<i>d</i></sup> →</dt><dd>1.9999980000010000</dd>
+        </dl>
+        <p>Subtracting them gives zero. Dividing by <i>d</i>² still gives zero, although the true value of <i>α</i> is approximately 3.3333325 × 10<sup>−7</sup>. This loss of significant digits when subtracting nearly equal quantities is known as <strong>catastrophic cancellation</strong>.</p>
+
+        <p><em>Sometimes an approximate formula gives a more accurate numerical result than the exact expression it replaces.</em></p>
+      </section>
+
+      <section id="executable-knowledge">
+        <h2><span>4.</span> Making the knowledge executable</h2>
+      </section>
+
+      <section id="integration">
+        <h2><span>5.</span> Does it work in real scientific software?</h2>
+      </section>
+
+      <section id="changes">
+        <h2><span>6.</span> What happens when the code changes?</h2>
+      </section>
+
+      <section id="outlook">
+        <h2><span>7.</span> Beyond this example</h2>
+      </section>
+      <footer class="reuse">Mingjie Jian · 2026 &nbsp; · &nbsp;
+        <a href="reuse.txt">Code, content licences and attribution</a> &nbsp; · &nbsp;
+        <a href="CITATION.cff" download>How to cite this work (CFF)</a>
+      </footer>
+    </article>
+  </main>
+  <script src="layer.js"></script>
+  <script>
+    (() => {
+      // Visitors arriving from the proof should see the derivation immediately.
+      const weights = document.getElementById('weight-derivation');
+      function openWeights() {
+        if (location.hash === '#weight-derivation') weights.open = true;
+      }
+      openWeights();
+      window.addEventListener('hashchange', openWeights);
+      for (const link of document.querySelectorAll('a[href="#weight-derivation"]')) {
+        link.addEventListener('click', () => { weights.open = true; });
+      }
+      const figure = document.getElementById('profiles');
+      const plot = figure.querySelector('svg');
+      const profiles = [...figure.querySelectorAll('input[name="profile"]')];
+      const sliders = [...figure.querySelectorAll('input[type="range"]')];
+      const handles = [...plot.querySelectorAll('.handle')];
+      const get = id => document.getElementById(id);
+      const y = value => 252 - 110 * value;
+      // Endpoint values are hundredths. Their midpoint can be a half-hundredth.
+      function midpoint() {
+        return (Math.round(get('shallow-value').valueAsNumber * 100) +
+                Math.round(get('deep-value').valueAsNumber * 100)) / 200;
+      }
+
+      // For optical thickness 1 these are the exact integrals of the three
+      // quadratic Bernstein basis functions times exp(-tau), from 0 to 1.
+      const transmission = Math.exp(-1);
+      const upperWeight = 1 - 2 * transmission;
+      const lowerWeight = 2 - 5 * transmission;
+      const controlWeight = 6 * transmission - 2;
+      function drawProfile() {
+        const [upper, lower, control] = sliders.map(slider => slider.valueAsNumber);
+        const mode = profiles.find(option => option.checked).value;
+        const mean = midpoint();
+        let match = '';
+        if (mode === 'bezier' && control === mean) {
+          match = upper === lower
+            ? 'You have recovered the constant source function from Section 2.'
+            : 'The quadratic Bézier curve has reduced to a straight line.';
+        }
+        if (get('profile-match').textContent !== match) get('profile-match').textContent = match;
+        const start = 'M50 ' + y(upper);
+        const end = '400 ' + y(lower);
+        const middle = '225 ' + y(control);
+        const curves = {
+          constant: 'M50 ' + y(mean) + 'H400',
+          linear: start + ' L' + end,
+          bezier: start + ' Q' + middle + ' ' + end
+        };
+        get('source-profile').setAttribute('d', curves[mode]);
+        get('control-guide').setAttribute('d', mode === 'bezier' ? start + ' L' + middle + ' L' + end : '');
+        get('control-row').classList.toggle('inactive', mode !== 'bezier');
+        get('control-value').disabled = mode !== 'bezier';
+        for (const [index, handle] of handles.entries()) {
+          const slider = get(handle.dataset.slider);
+          const value = slider.valueAsNumber;
+          handle.setAttribute('transform', 'translate(' + [50,400,225][index] + ' ' + y(value) + ')');
+          handle.style.display = slider.disabled ? 'none' : '';
+          get(slider.id.replace('-value','-out')).value = value.toFixed(3).replace(/0$/, '');
+        }
+
+        // The linear profile is also a quadratic with its control at the mean.
+        const endpoints = upperWeight * upper + lowerWeight * lower;
+        const contributions = {
+          constant: (1 - transmission) * mean,
+          linear: endpoints + controlWeight * mean,
+          bezier: endpoints + controlWeight * control
+        };
+        for (const option of profiles) {
+          option.closest('tr').classList.toggle('selected', option.checked);
+          const intensity = transmission + contributions[option.value];
+          get(option.value + '-intensity').textContent = intensity.toFixed(4);
+        }
+        get('profile-desc').textContent = profiles.find(option => option.checked).labels[0].textContent +
+          ' profile. Upper boundary ' + upper + ', lower boundary ' + lower +
+          (mode === 'bezier' ? ', control value ' + control : '') +
+          '. Emerging intensity ' + get(mode + '-intensity').textContent + '.';
+      }
+
+      for (const handle of handles) {
+        const slider = get(handle.dataset.slider);
+        function move(event) {
+          const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(plot.getScreenCTM().inverse());
+          const value = (252 - point.y) / 110;
+          // A small snap zone makes the exact midpoint reachable by touch.
+          slider.value = slider.id === 'control-value' && Math.abs(point.y - y(midpoint())) <= 3
+            ? midpoint() : value;
+          drawProfile();
+        }
+        handle.addEventListener('pointerdown', event => {
+          if (event.button !== 0 || slider.disabled) return;
+          handle.setPointerCapture(event.pointerId);
+          move(event);
+        });
+        handle.addEventListener('pointermove', event => {
+          if (handle.hasPointerCapture(event.pointerId)) move(event);
+        });
+      }
+      for (const input of [...sliders, ...profiles]) input.addEventListener('input', drawProfile);
+      get('restore-profile').addEventListener('click', () => {
+        sliders.forEach(slider => slider.value = slider.defaultValue);
+        profiles.forEach(option => option.checked = option.defaultChecked);
+        drawProfile();
+      });
+      drawProfile();
+    })();
+  </script>
+  <script>
+    (() => {
+      const get = id => document.getElementById(id);
+      const slider = get('log-depth');
+      const plot = get('error-plot');
+      const stops = document.querySelector('#cancellation .depth-stops');
+      const superscript = exponent => String(exponent).split('').map(c =>
+        c === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(c)]).join('');
+      const power = exponent => exponent === 0 ? '1' : '10' + superscript(exponent);
+      function scientific(value) {
+        if (value === 0) return '0';
+        const [mantissa, exponent] = value.toExponential(4).split('e');
+        return mantissa.replace('-', '−') + (Number(exponent) === 0 ? '' : ' × ' + power(Number(exponent)));
+      }
+
+      // Deliberately keep the operation order of the general SMElib formulae.
+      // This experiment omits the small-step branch even when d < 0.001.
+      function evaluate(index) {
+        const exponent = index / 100;
+        const d = Number.isInteger(exponent) ? Number('1e' + exponent) : 10 ** exponent;
+        const e = Math.exp(-d);
+        const alpha = (d*d - 2*d + 2 - 2*e) / (d*d);
+        const beta = (2 - (2 + 2*d + d*d)*e) / (d*d);
+        const gamma = (2*d - 4 + (2*d + 4)*e) / (d*d);
+        const intensity = e + (alpha + beta + gamma);
+        return {d, alpha, beta, gamma, intensity, error: Math.abs(intensity - 1)};
+      }
+      const samples = Array.from({length: 801}, (_, n) => evaluate(n - 800));
+      const left = 49, top = 36;
+      let right, bottom;
+      const x = index => right + (right - left) * index / 800;
+      const y = error => error === 0 ? bottom + 24 :
+        top + (2 - Math.log10(error)) * (bottom - top) / 18;
+      function showSample() {
+        const index = slider.valueAsNumber;
+        const sample = samples[index + 800];
+        const label = index % 100 === 0 ? power(index / 100) : scientific(sample.d);
+        get('depth-readout').value = label;
+        slider.setAttribute('aria-valuetext', sample.d.toPrecision(5));
+        for (const button of stops.children) {
+          button.setAttribute('aria-pressed', String(Number(button.dataset.depth) === index));
+        }
+        for (const key of ['alpha', 'beta', 'gamma', 'error']) {
+          get('direct-' + key).textContent = scientific(sample[key]);
+        }
+        get('direct-intensity').textContent = String(sample.intensity).replace('-', '−');
+        get('error-desc').textContent = 'At optical thickness ' + label +
+          ', the computed intensity is ' + sample.intensity + ' and the absolute error is ' +
+          scientific(sample.error) + '.';
+        get('error-point').setAttribute('cx', x(index));
+        get('error-point').setAttribute('cy', y(sample.error));
+        get('error-cursor').setAttribute('x1', x(index));
+        get('error-cursor').setAttribute('x2', x(index));
+      }
+      function select(index) {
+        slider.value = index;
+        if (slider.value !== slider.defaultValue) get('error-samples').removeAttribute('display');
+        showSample();
+      }
+      for (let exponent = -8; exponent <= 0; exponent++) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.depth = 100 * exponent;
+        button.textContent = power(exponent);
+        button.addEventListener('click', () => select(100 * exponent));
+        stops.append(button);
+      }
+      for (const link of document.querySelectorAll('a[data-depth]')) {
+        link.addEventListener('click', () => select(link.dataset.depth));
+      }
+      slider.addEventListener('input', () => select(slider.valueAsNumber));
+      plot.addEventListener('click', event => {
+        const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(plot.getScreenCTM().inverse());
+        select(Math.round(800 * (point.x - right) / (right - left)));
+      });
+
+      function drawPlot() {
+        const width = Math.max(250, Math.round(plot.getBoundingClientRect().width));
+        right = width - 15;
+        bottom = width < 480 ? 246 : 296;
+        plot.setAttribute('viewBox', '0 0 ' + width + ' ' + (bottom + 84));
+        const axes = get('plot-axes');
+        axes.replaceChildren();
+        function element(tag, attributes, text) {
+          const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+          for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+          if (text) node.textContent = text;
+          axes.append(node);
+        }
+        element('text', {x:left, y:18, class:'axis-title'}, width < 330 ? 'Absolute error' : 'Absolute error in emerging intensity');
+        for (let exp = 2; exp >= -16; exp -= 3) {
+          const row = y(10 ** exp);
+          element('line', {x1:left, x2:right, y1:row, y2:row, stroke:'#dbe2e7'});
+          element('text', {x:left-9, y:row+5, 'text-anchor':'end'}, power(exp));
+        }
+        element('line', {x1:left, x2:right, y1:y(0), y2:y(0), stroke:'#8498a6', 'stroke-dasharray':'3 4'});
+        element('text', {x:left-9, y:y(0)+5, 'text-anchor':'end'}, '0');
+        for (let exp = -8; exp <= 0; exp += width < 480 ? 2 : 1) {
+          const col = x(100 * exp);
+          element('line', {x1:col, x2:col, y1:top, y2:bottom, stroke:'#dbe2e7'});
+          element('text', {x:col, y:bottom+48, 'text-anchor':'middle'}, power(exp));
+        }
+        element('text', {x:(left+right)/2, y:bottom+76, class:'axis-title', 'text-anchor':'middle'}, 'Optical thickness, d');
+        get('error-samples').setAttribute('d', samples.map((s,n) =>
+          'M'+x(n-800).toFixed(2)+' '+y(s.error).toFixed(2)+'h0.01').join(''));
+        get('error-cursor').setAttribute('y1',top);
+        get('error-cursor').setAttribute('y2',y(0));
+        showSample();
+      }
+      drawPlot();
+      new ResizeObserver(drawPlot).observe(get('cancellation'));
+    })();
+  </script>
+</body>
+</html>

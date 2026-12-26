@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Please cite this work if you use the interactive chapter, its code or the recorded experiments. Include the commit identifier for the version you used."
+type: software
+title: "PySME Verification: Executable Scientific Knowledge in Stellar Radiative Transfer"
+authors:
+  - family-names: Jian
+    given-names: Mingjie
+repository-code: "https://github.com/MingjieJian/pysme-verification"
+abstract: >-
+  An interactive chapter on radiative transfer in stellar atmospheres.
+  A Lean proof checks the integral of a quadratic Bézier source function.
+  Recorded stellar spectra show how an experimental build of SMElib
+  uses the compiled definition.
+keywords:
+  - stellar spectroscopy
+  - radiative transfer
+  - Lean
+  - scientific software verification
+license:
+  - BSD-3-Clause
+  - CC-BY-4.0
